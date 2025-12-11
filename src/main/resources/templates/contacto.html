@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto - Sneaker MoD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="bg-light"> <nav class="navbar navbar-dark bg-danger mb-5">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            <i class="fas fa-arrow-left me-2"></i> Volver a la Tienda
+        </a>
+    </div>
+</nav>
+
+<div class="container" id="contacto">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <div class="text-center">
+                <h2>Contáctanos</h2>
+                <p class="text-muted mb-4">¿Tienes dudas sobre tu talla o envío? Escríbenos.</p>
+            </div>
+
+            <form id="contactForm" th:action="@{/contacto}" th:object="${contacto}" method="post">
+
+                <div class="mb-4">
+                    <label for="nombre" class="form-label">Nombre Completo</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white text-muted"><i class="fas fa-user"></i></span>
+                        <input type="text" id="nombre" class="form-control" th:field="*{nombre}" placeholder="Ej: Juan Pérez">
+                    </div>
+                    <div th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="email" class="form-label">Correo Electrónico</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white text-muted"><i class="fas fa-envelope"></i></span>
+                        <input type="email" id="email" class="form-control" th:field="*{email}" placeholder="ejemplo@correo.com">
+                    </div>
+                    <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger small mt-1"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="mensaje" class="form-label">Tu Mensaje</label>
+                    <textarea id="mensaje" class="form-control" rows="5" th:field="*{mensaje}" placeholder="Escribe aquí tu consulta..."></textarea>
+                    <div th:if="${#fields.hasErrors('mensaje')}" th:errors="*{mensaje}" class="text-danger small mt-1"></div>
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-lg shadow-sm">
+                    Enviar Mensaje <i class="fas fa-paper-plane ms-2"></i>
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

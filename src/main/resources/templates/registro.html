@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="container mt-5 col-md-6">
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-4">
+            <h3 class="text-center text-danger mb-4">
+                <i class="fa-solid fa-user-plus"></i> Registro de Usuario
+            </h3>
+
+            <form id="formRegistro">
+                <div class="mb-3">
+                    <label class="form-label">Nombre de usuario</label>
+                    <input type="text" id="username" class="form-control" required placeholder="Ingrese su nombre de usuario">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" id="password" class="form-control" required placeholder="Ingrese su contraseña">
+                </div>
+
+                <button type="button" class="btn btn-danger w-100" onclick="registrar()">
+                    <i class="fa-solid fa-user-check"></i> Registrar
+                </button>
+
+                <div class="text-center mt-3">
+                    <a href="/login" class="text-decoration-none">¿Ya tienes cuenta? Inicia sesión</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function registrar() {
+        const data = {
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+        };
+
+        const response = await fetch("/api/usuarios/registrar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+
+        const mensaje = await response.text();
+        alert(mensaje);
+
+        if (response.ok) {
+            window.location.href = "/login";
+        }
+    }
+</script>
+</body>
+</html>

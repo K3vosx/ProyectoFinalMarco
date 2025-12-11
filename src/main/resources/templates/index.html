@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sneaker MoD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="sticky-top">
+    <header class="header">
+        <div class="video-background">
+            <video autoplay muted loop>
+                <source th:src="@{/Videopromocional.mp4}" type="video/mp4">
+            </video>
+        </div>
+        <div class="header-content">
+            <h1>SNEAKER MoD</h1>
+            <p>Comodidad y un estilo casual, al mejor precio</p>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+        <div class="container">
+            <a class="navbar-brand fw-bold" th:href="@{/}">Zapatillas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link active" href="#inicio">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#productos">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/contacto}">Contacto</a></li>
+
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/carrito}">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span th:if="${session.carrito != null && !session.carrito.isEmpty()}"
+                                      class="badge rounded-pill bg-light text-dark"
+                                      th:text="${session.carrito.size()}"></span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="btn btn-outline-warning ms-2 me-2" th:href="@{/login}">Admin Login</a>
+                        <a class="btn btn-outline-light ms-2" th:href="@{/login}">Iniciar Sesión</a>
+                    </li>
+
+                    <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span sec:authorize="hasRole('ADMIN')"><i class="fas fa-crown"></i> Admin:</span>
+                            Bienvenido, <span sec:authentication="name"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li sec:authorize="hasRole('ADMIN')">
+                                <a class="dropdown-item" th:href="@{/admin/productos}">Panel Admin</a>
+                            </li>
+                            <li><a class="dropdown-item" th:href="@{/logout}">Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<section id="inicio" class="container text-center my-5">
+    <h2>Bienvenido</h2>
+    <p>Explora lo último en moda con nosotros.</p>
+</section>
+
+<section id="productos" class="container my-5">
+    <h2 class="text-center mb-5">Nuestros Productos</h2>
+    <div class="row g-4" th:if="${productos != null && !productos.isEmpty()}">
+        <div class="col-md-4" th:each="producto : ${productos}">
+            <div class="card h-100 card-hover-effect">
+                <img th:src="${producto.imagenUrl}" class="card-img-top" th:alt="${producto.nombre}">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${producto.nombre}"></h5>
+                    <p class="card-text" th:text="${producto.descripcion} + '. Precio: $' + ${#numbers.formatDecimal(producto.precio, 1, 'COMMA', 2, 'POINT')}"></p>
+
+                    <form th:action="@{/carrito/agregar}" method="post" class="mt-2">
+                        <input type="hidden" name="productoId" th:value="${producto.id}" />
+
+                        <div class="input-group">
+                            <select class="form-select" name="talla" required>
+                                <option value="" disabled selected>Talla</option>
+                                <option value="39">39</option>
+                                <option value="40">40</option>
+                                <option value="41">41</option>
+                                <option value="42">42</option>
+                                <option value="43">43</option>
+                            </select>
+                            <button type="submit" class="btn btn-danger">Comprar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="alert alert-warning" role="alert" th:if="${productos == null || productos.isEmpty()}">
+        ¡Lo sentimos! No hay productos disponibles en este momento.
+    </div>
+</section>
+
+<section id="contacto" class="container my-5">
+</section>
+
+<footer>
+    <div class="bg-dark text-white text-center py-3">
+        <p class="mb-2">© 2025 - Todos los derechos reservados.</p>
+        <nav>
+            <a href="https://instagram.com" target="_blank"><i class="fab fa-instagram"></i> Instagram</a>
+            <a href="https://facebook.com" target="_blank"><i class="fab fa-facebook-f"></i> Facebook</a>
+            <a href="#" target="_blank"><i class="fas fa-phone"></i> Teléfono</a>
+        </nav>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/script.js}"></script>
+
+<div class="modal fade" id="productoAnadidoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">¡Éxito!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Has añadido <strong th:text="${productoAnadido}"></strong> al carrito.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Seguir Comprando</button>
+                <a th:href="@{/carrito}" class="btn btn-danger">Ir al Carrito</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:if="${productoAnadido != null}">
+    new bootstrap.Modal(document.getElementById('productoAnadidoModal')).show();
+</script>
+
+<div class="modal fade" id="adminModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header">
+                <h5 class="modal-title">Modo Administrador</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p th:text="${mensajeAdmin}"></p>
+                <p>Ahora puedes acceder al panel de administración para realizar las operaciones CRUD.</p>
+            </div>
+            <div class="modal-footer">
+                <a th:href="@{/admin/productos}" class="btn btn-warning">Ir al Panel</a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:if="${mensajeAdmin != null}">
+    new bootstrap.Modal(document.getElementById('adminModal')).show();
+</script>
+
+<script th:if="${session.jwtToken != null}">
+    // 1. Obtener datos reales del servidor (Thymeleaf los inyecta aquí)
+    const serverToken = "[[${session.jwtToken}]]";
+    const username = "[[${session.usuarioLogueado.username}]]";
+    const rol = "[[${session.rol}]]";
+
+    // 2. Guardar Token y Usuario Real en LocalStorage
+    localStorage.setItem('jwt_token', serverToken);
+    localStorage.setItem('user_info', JSON.stringify({
+        username: username,
+        role: rol
+    }));
+
+    // 3. Guardar los datos de configuración (Mock/Prueba) que te faltaban
+    localStorage.setItem('analyticsData', 'true');
+    localStorage.setItem('autoLogin', 'true');
+    localStorage.setItem('emailNotifications', 'false');
+    localStorage.setItem('fontSize', 'medium');
+    localStorage.setItem('highContrast', 'false');
+    localStorage.setItem('inventoryNotifications', 'true');
+    localStorage.setItem('language', 'es');
+    localStorage.setItem('orderNotifications', 'true');
+    localStorage.setItem('publicProfile', 'false');
+    localStorage.setItem('pushNotifications', 'false');
+    localStorage.setItem('reduceMotion', 'false');
+    localStorage.setItem('screenReader', 'true');
+    localStorage.setItem('showActivity', 'false');
+    localStorage.setItem('theme', 'light');
+    localStorage.setItem('twoFactor', 'false');
+
+    // Simulación de estado de mesas (basado en tu imagen)
+    localStorage.setItem('mesasEstado', JSON.stringify({"1": {"estado": "DISPONIBLE"}}));
+
+    console.log("Datos de sesión y configuración guardados en Local Storage correctamente.");
+
+    // --- Tu código original para decodificar (Opcional, solo para ver en consola) ---
+    function parseJwt (token) {
+        var base64Url = token.split('.')[1];
+        var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+    }
+
+    try {
+        const decoded = parseJwt(serverToken);
+        console.log("Token decodificado:", decoded);
+    } catch (e) {
+        console.error("Error al leer token", e);
+    }
+</script>
+
+</body>
+</html>
